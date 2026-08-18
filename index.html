@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Grocery Comparator | Glassmorphic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gold: #fbbf24;
+            --silver: #9ca3af;
+            --bronze: #d97706;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --input-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { overflow-x: hidden; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        /* Animated Background Blobs */
+        .blob { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.4; z-index: 0; animation: float 20s infinite ease-in-out; }
+        .blob-1 { width: 500px; height: 500px; background: linear-gradient(135deg, #6366f1, #ec4899); top: -100px; left: -100px; }
+        .blob-2 { width: 400px; height: 400px; background: linear-gradient(135deg, #06b6d4, #10b981); bottom: -50px; right: -50px; animation-delay: -5s; }
+        .blob-3 { width: 350px; height: 350px; background: linear-gradient(135deg, #f59e0b, #ec4899); top: 50%; left: 50%; animation-delay: -10s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+        }
+
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03; pointer-events: none; z-index: 1;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 10; }
+
+        header { text-align: center; margin-bottom: 50px; animation: slideDown 0.8s ease-out; }
+
+        .logo-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); padding: 8px 20px; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 500; color: var(--text-secondary);
+            margin-bottom: 20px; box-shadow: var(--glass-shadow);
+        }
+        .logo-badge::before {
+            content: ''; width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%; box-shadow: 0 0 10px var(--success); animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #fff 50%, #a5b4fc 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em; margin-bottom: 12px; line-height: 1.1;
+        }
+        .subtitle { color: var(--text-secondary); font-size: 1.1rem; font-weight: 400; max-width: 550px; margin: 0 auto; }
+
+        .theme-toggle-btn {
+            position: absolute; top: 20px; right: 20px;
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); color: var(--text-primary);
+            padding: 10px 18px; border-radius: 50px; cursor: pointer;
+            font-size: 0.9rem; font-weight: 500;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100;
+        }
+        .theme-toggle-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4); border-color: var(--primary); }
+
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border); border-radius: 24px; padding: 32px;
+            box-shadow: var(--glass-shadow); margin-bottom: 30px;
+            position: relative; overflow: hidden; animation: fadeInUp 0.8s ease-out backwards;
+        }
+        .glass-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700;
+            margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+        }
+        .section-title::before {
+            content: ''; width: 4px; height: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary)); border-radius: 4px;
+        }
+
+        .row-header {
+            display: grid; grid-template-columns: 2fr 1.5fr 1fr 1.2fr 1.2fr 50px;
+            gap: 12px; margin-bottom: 16px; padding: 0 8px;
+        }
+        .row-header div {
+            font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
+
+        .item-row {
+            display: grid; grid-template-columns: 2fr 1.5fr 1fr 1.2fr 1.2fr 50px;
+            gap: 12px; margin-bottom: 12px; align-items: center;
+            background: var(--input-bg); padding: 12px;
+            border: 1px solid var(--input-border); border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideIn 0.4s ease-out backwards;
+        }
+        .item-row:hover {
+            background: rgba(255, 255, 255, 0.08); border-color: var(--primary);
+            transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        input {
+            width: 100%; padding: 14px 16px;
+            border: 1px solid var(--input-border); border-radius: 12px;
+            font-size: 0.95rem; font-family: 'Inter', sans-serif; outline: none;
+            background: rgba(0, 0, 0, 0.2); color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500;
+        }
+        input::placeholder { color: var(--text-muted); }
+        input:focus {
+            border-color: var(--primary); background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); transform: scale(1.02);
+        }
+        input[readonly] {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(236, 72, 153, 0.15));
+            color: #fff; font-weight: 700; cursor: default; border-color: transparent;
+        }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Weight Group with Unit Toggle */
+        .weight-group {
+            display: flex; gap: 6px; align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--input-border);
+            border-radius: 12px; padding: 4px;
+            transition: all 0.3s;
+        }
+        .weight-group:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+        .weight-group input {
+            flex: 1; background: transparent; border: none; padding: 10px 8px;
+            font-size: 0.95rem; min-width: 0;
+        }
+        .weight-group input:focus { box-shadow: none; transform: none; background: transparent; }
+
+        /* Unit Toggle - The NEW Premium Feature */
+        .unit-toggle {
+            display: flex; background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px; padding: 2px; gap: 2px;
+            position: relative; flex-shrink: 0;
+        }
+        .unit-btn {
+            background: transparent; border: none;
+            color: var(--text-muted); font-size: 0.75rem; font-weight: 700;
+            padding: 6px 10px; border-radius: 6px;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; align-items: center; gap: 3px;
+            white-space: nowrap;
+        }
+        .unit-btn:hover { color: var(--text-primary); }
+        .unit-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+            transform: scale(1.05);
+        }
+        .unit-icon { font-size: 0.85rem; }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger); font-size: 1.3rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            width: 42px; height: 42px; border-radius: 12px;
+            opacity: 0.7; transition: all 0.3s;
+        }
+        .btn-delete:hover {
+            opacity: 1; background: rgba(239, 68, 68, 0.2);
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .controls { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+        button.action-btn {
+            padding: 16px 28px; border: none; border-radius: 14px; cursor: pointer;
+            font-weight: 600; font-size: 0.95rem; font-family: 'Inter', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        button.action-btn::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2); transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        button.action-btn:hover::before { width: 300px; height: 300px; }
+        button.action-btn:active { transform: scale(0.97); }
+
+        .btn-add {
+            background: rgba(255, 255, 255, 0.05); color: var(--text-primary);
+            border: 1px solid var(--glass-border); flex: 1; min-width: 150px;
+            backdrop-filter: blur(10px);
+        }
+        .btn-add:hover {
+            background: rgba(255, 255, 255, 0.1); border-color: var(--primary);
+            transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+        .btn-calc {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white; flex: 2; min-width: 200px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+        .btn-calc:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(99, 102, 241, 0.6); }
+
+        .results-section { margin-top: 40px; display: none; animation: fadeInUp 0.6s ease-out; }
+        .results-header {
+            text-align: center; margin-bottom: 30px;
+            font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .result-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border); border-radius: 20px; padding: 24px;
+            margin-bottom: 16px; display: flex; align-items: center;
+            position: relative; overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideIn 0.5s ease-out backwards;
+        }
+        .result-card:hover { transform: translateX(8px); border-color: var(--primary); box-shadow: 0 15px 40px rgba(99, 102, 241, 0.25); }
+        .result-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .result-card:hover::before { opacity: 1; }
+
+        .rank-badge {
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.5rem;
+            color: white; margin-right: 20px; flex-shrink: 0;
+            background: linear-gradient(135deg, #4b5563, #1f2937);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), inset 0 -4px 8px rgba(0, 0, 0, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s;
+        }
+        .result-card:hover .rank-badge { transform: rotate(-10deg) scale(1.1); }
+        .rank-1 .rank-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #78350f;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5), inset 0 -4px 8px rgba(0,0,0,0.3), inset 0 4px 8px rgba(255,255,255,0.4), 0 0 40px rgba(251, 191, 36, 0.4);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        .rank-2 .rank-badge {
+            background: linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%); color: #374151;
+            box-shadow: 0 10px 25px rgba(156, 163, 175, 0.4), inset 0 -4px 8px rgba(0,0,0,0.3), inset 0 4px 8px rgba(255,255,255,0.5);
+        }
+        .rank-3 .rank-badge {
+            background: linear-gradient(135deg, #d97706 0%, #92400e 100%); color: #fef3c7;
+            box-shadow: 0 10px 25px rgba(217, 119, 6, 0.4), inset 0 -4px 8px rgba(0,0,0,0.3), inset 0 4px 8px rgba(255,255,255,0.3);
+        }
+        @keyframes glow {
+            from { box-shadow: 0 10px 30px rgba(251, 191, 36, 0.5), inset 0 -4px 8px rgba(0,0,0,0.3), inset 0 4px 8px rgba(255,255,255,0.4); }
+            to { box-shadow: 0 10px 50px rgba(251, 191, 36, 0.8), inset 0 -4px 8px rgba(0,0,0,0.3), inset 0 4px 8px rgba(255,255,255,0.4), 0 0 60px rgba(251, 191, 36, 0.6); }
+        }
+
+        .result-info { flex-grow: 1; }
+        .result-name { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .unit-chip {
+            font-size: 0.7rem; font-weight: 600; padding: 2px 8px;
+            border-radius: 20px; background: rgba(255,255,255,0.1);
+            border: 1px solid var(--glass-border); font-family: 'Inter', sans-serif;
+        }
+        .unit-chip.ml { background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.3); color: #06b6d4; }
+        .unit-chip.g { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #10b981; }
+        
+        .result-price-detail { font-size: 0.9rem; color: var(--text-secondary); }
+        .result-unit-prices { text-align: right; margin-left: auto; }
+        .result-unit-price {
+            font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .result-per-gram { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+
+        .best-value-tag {
+            position: absolute; top: 16px; right: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; font-size: 0.7rem; padding: 5px 12px; border-radius: 50px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.5);
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        /* Theme Modal */
+        .theme-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px);
+            z-index: 2000; justify-content: center; align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .theme-modal-content {
+            background: rgba(30, 30, 50, 0.8); backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid var(--glass-border); padding: 32px; border-radius: 24px;
+            width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .theme-modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--glass-border);
+        }
+        .theme-modal-header h3 { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; }
+        .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+        .theme-swatch {
+            display: flex; flex-direction: column; align-items: center; cursor: pointer;
+            padding: 16px 12px; border-radius: 16px; border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-swatch:hover { transform: translateY(-5px) scale(1.05); background: rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3); }
+        .theme-swatch.active { border-color: var(--primary); background: rgba(99, 102, 241, 0.15); box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); }
+        .swatch-colors { display: flex; gap: 4px; margin-bottom: 10px; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); border: 2px solid rgba(255, 255, 255, 0.2); }
+        .theme-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); text-align: center; }
+        .close-theme-btn {
+            background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger); padding: 8px 20px; border-radius: 50px; cursor: pointer;
+            font-weight: 600; transition: all 0.3s;
+        }
+        .close-theme-btn:hover { background: rgba(239, 68, 68, 0.2); transform: scale(1.05); }
+
+        /* Animations */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(30px); } }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary), var(--secondary)); border-radius: 10px; }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 12px; }
+            .theme-toggle-btn { position: relative; top: 0; right: 0; margin: 0 auto 20px; display: flex; width: fit-content; }
+            header { margin-bottom: 30px; }
+            .glass-card { padding: 20px 16px; border-radius: 20px; }
+            .row-header { display: none; }
+            .item-row {
+                grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; padding-top: 50px;
+            }
+            .item-row input:first-child { grid-column: 1 / -1; }
+            .weight-group { grid-column: 1 / -1; }
+            .item-row input:nth-child(4), .item-row input:nth-child(5) { grid-column: 1 / -1; }
+            .btn-delete { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; font-size: 1.1rem; }
+            .controls { flex-direction: column; }
+            button.action-btn { width: 100%; }
+            .result-card { padding: 20px 16px; flex-wrap: wrap; gap: 16px; }
+            .rank-badge { width: 50px; height: 50px; font-size: 1.3rem; }
+            .result-unit-prices { width: 100%; text-align: left; margin-left: 0; padding-top: 12px; border-top: 1px solid var(--glass-border); }
+            .result-unit-price { font-size: 1.3rem; }
+            .blob { filter: blur(100px); opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="container">
+    <header>
+        <div class="logo-badge"><span>Smart Price Analyzer</span></div>
+        <h1>Grocery Price Comparator</h1>
+        <p class="subtitle">Compare solids in grams & liquids in ml — find the absolute best value per unit, instantly.</p>
+        <button class="theme-toggle-btn" onclick="openThemeModal()">
+            <span>🎨</span><span>Customize Theme</span>
+        </button>
+    </header>
+
+    <div class="glass-card">
+        <div class="section-title">Add Your Items</div>
+        
+        <div class="row-header">
+            <div>Product Name</div>
+            <div>Amount & Unit</div>
+            <div>Price (₹)</div>
+            <div>Per 100 Units</div>
+            <div>Per 1 Unit</div>
+            <div></div>
+        </div>
+
+        <div id="rows-container"></div>
+
+        <div class="controls">
+            <button class="action-btn btn-add" onclick="addRow()">
+                <span>＋</span><span>Add New Item</span>
+            </button>
+            <button class="action-btn btn-calc" onclick="calculateAndRank()">
+                <span>Calculate & Rank</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="results-area" class="results-section">
+        <h2 class="results-header">🏆 Ranked Results</h2>
+        <div id="results-list"></div>
+    </div>
+</div>
+
+<div id="theme-modal" class="theme-modal" onclick="if(event.target === this) closeThemeModal()">
+    <div class="theme-modal-content">
+        <div class="theme-modal-header">
+            <h3>🎨 Choose Your Theme</h3>
+            <button class="close-theme-btn" onclick="closeThemeModal()">✕ Close</button>
+        </div>
+        <div class="theme-grid" id="theme-grid"></div>
+    </div>
+</div>
+
+<script>
+    const themes = [
+        { id: 'cosmic-indigo', name: 'Cosmic Indigo', colors: ['#6366f1', '#ec4899', '#06b6d4'], bg: ['#0f0c29', '#302b63', '#24243e'] },
+        { id: 'ocean-breeze', name: 'Ocean Breeze', colors: ['#0ea5e9', '#06b6d4', '#14b8a6'], bg: ['#0c4a6e', '#075985', '#0369a1'] },
+        { id: 'sunset-glow', name: 'Sunset Glow', colors: ['#f97316', '#ec4899', '#f59e0b'], bg: ['#7c2d12', '#9a3412', '#c2410c'] },
+        { id: 'emerald-forest', name: 'Emerald Forest', colors: ['#10b981', '#059669', '#14b8a6'], bg: ['#064e3b', '#065f46', '#047857'] },
+        { id: 'royal-purple', name: 'Royal Purple', colors: ['#a855f7', '#8b5cf6', '#6366f1'], bg: ['#3b0764', '#4c1d95', '#5b21b6'] },
+        { id: 'rose-gold', name: 'Rose Gold', colors: ['#f43f5e', '#ec4899', '#f59e0b'], bg: ['#4c0519', '#881337', '#9f1239'] },
+        { id: 'midnight-blue', name: 'Midnight Blue', colors: ['#3b82f6', '#6366f1', '#8b5cf6'], bg: ['#0f172a', '#1e293b', '#334155'] },
+        { id: 'cherry-blossom', name: 'Cherry Blossom', colors: ['#ec4899', '#f472b6', '#fbbf24'], bg: ['#500724', '#831843', '#9d174d'] },
+        { id: 'arctic-frost', name: 'Arctic Frost', colors: ['#06b6d4', '#0ea5e9', '#3b82f6'], bg: ['#083344', '#164e63', '#155e75'] },
+        { id: 'golden-hour', name: 'Golden Hour', colors: ['#f59e0b', '#eab308', '#f97316'], bg: ['#422006', '#713f12', '#854d0e'] },
+        { id: 'neon-cyber', name: 'Neon Cyber', colors: ['#22d3ee', '#a855f7', '#ec4899'], bg: ['#000000', '#1e1b4b', '#312e81'] },
+        { id: 'forest-mist', name: 'Forest Mist', colors: ['#84cc16', '#10b981', '#14b8a6'], bg: ['#1a2e05', '#365314', '#3f6212'] },
+        { id: 'deep-space', name: 'Deep Space', colors: ['#8b5cf6', '#ec4899', '#6366f1'], bg: ['#000000', '#0f0720', '#1e1b4b'] },
+        { id: 'coral-reef', name: 'Coral Reef', colors: ['#fb7185', '#f43f5e', '#f97316'], bg: ['#4c0519', '#881337', '#be123c'] },
+        { id: 'mint-fresh', name: 'Mint Fresh', colors: ['#10b981', '#14b8a6', '#06b6d4'], bg: ['#022c22', '#064e3b', '#065f46'] },
+        { id: 'lavender-dream', name: 'Lavender Dream', colors: ['#c084fc', '#a855f7', '#8b5cf6'], bg: ['#2e1065', '#3b0764', '#4c1d95'] },
+        { id: 'aurora-borealis', name: 'Aurora', colors: ['#10b981', '#06b6d4', '#8b5cf6'], bg: ['#022c22', '#083344', '#1e1b4b'] },
+        { id: 'volcanic', name: 'Volcanic', colors: ['#ef4444', '#f97316', '#eab308'], bg: ['#450a0a', '#7f1d1d', '#991b1b'] },
+        { id: 'sapphire', name: 'Sapphire', colors: ['#3b82f6', '#2563eb', '#1d4ed8'], bg: ['#172554', '#1e3a8a', '#1e40af'] },
+        { id: 'monochrome-pro', name: 'Mono Pro', colors: ['#a1a1aa', '#71717a', '#52525b'], bg: ['#18181b', '#27272a', '#3f3f46'] }
+    ];
+
+    let currentTheme = 'cosmic-indigo';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadTheme();
+        renderThemeGrid();
+        addRow();
+        addRow();
+    });
+
+    function renderThemeGrid() {
+        const grid = document.getElementById('theme-grid');
+        grid.innerHTML = themes.map(theme => `
+            <div class="theme-swatch ${theme.id === currentTheme ? 'active' : ''}" onclick="applyTheme('${theme.id}')">
+                <div class="swatch-colors">
+                    <div class="color-dot" style="background: ${theme.colors[0]}"></div>
+                    <div class="color-dot" style="background: ${theme.colors[1]}"></div>
+                    <div class="color-dot" style="background: ${theme.colors[2]}"></div>
+                </div>
+                <div class="theme-name">${theme.name}</div>
+            </div>
+        `).join('');
+    }
+
+    function applyTheme(themeId) {
+        const theme = themes.find(t => t.id === themeId);
+        if (!theme) return;
+        currentTheme = themeId;
+        document.documentElement.style.setProperty('--primary', theme.colors[0]);
+        document.documentElement.style.setProperty('--secondary', theme.colors[1]);
+        document.documentElement.style.setProperty('--accent', theme.colors[2]);
+        document.body.style.background = `linear-gradient(135deg, ${theme.bg[0]} 0%, ${theme.bg[1]} 50%, ${theme.bg[2]} 100%)`;
+        const blobs = document.querySelectorAll('.blob');
+        if (blobs[0]) blobs[0].style.background = `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[1]})`;
+        if (blobs[1]) blobs[1].style.background = `linear-gradient(135deg, ${theme.colors[2]}, ${theme.colors[0]})`;
+        if (blobs[2]) blobs[2].style.background = `linear-gradient(135deg, ${theme.colors[1]}, ${theme.colors[2]})`;
+        localStorage.setItem('groceryComparatorTheme', themeId);
+        renderThemeGrid();
+    }
+
+    function loadTheme() {
+        const savedTheme = localStorage.getItem('groceryComparatorTheme') || 'cosmic-indigo';
+        applyTheme(savedTheme);
+    }
+
+    function openThemeModal() { document.getElementById('theme-modal').style.display = 'flex'; }
+    function closeThemeModal() { document.getElementById('theme-modal').style.display = 'none'; }
+
+    // NEW: Row with Unit Toggle
+    function addRow() {
+        const container = document.getElementById('rows-container');
+        const rowId = 'row-' + Date.now() + Math.random().toString(36).substr(2, 5);
+        
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'item-row';
+        rowDiv.id = rowId;
+
+        rowDiv.innerHTML = `
+            <input type="text" placeholder="e.g. Dove Soap, Sunflower Oil..." class="inp-name">
+            
+            <div class="weight-group">
+                <input type="number" placeholder="0" min="0" class="inp-weight" oninput="liveCalc('${rowId}')">
+                <div class="unit-toggle">
+                    <button type="button" class="unit-btn active" data-unit="g" onclick="changeUnit('${rowId}', 'g', this)">
+                        <span class="unit-icon">⚖️</span><span>g</span>
+                    </button>
+                    <button type="button" class="unit-btn" data-unit="ml" onclick="changeUnit('${rowId}', 'ml', this)">
+                        <span class="unit-icon">💧</span><span>ml</span>
+                    </button>
+                </div>
+            </div>
+
+            <input type="number" placeholder="0" min="0" class="inp-price" oninput="liveCalc('${rowId}')">
+            <input type="text" placeholder="₹0.00" readonly class="inp-result-100">
+            <input type="text" placeholder="₹0.00" readonly class="inp-result-1">
+            <button class="btn-delete" onclick="deleteRow('${rowId}')" title="Remove">×</button>
+        `;
+
+        container.appendChild(rowDiv);
+    }
+
+    // NEW: Change unit handler
+    function changeUnit(rowId, unit, clickedBtn) {
+        const row = document.getElementById(rowId);
+        if (!row) return;
+
+        // Update toggle visual
+        const buttons = row.querySelectorAll('.unit-btn');
+        buttons.forEach(b => b.classList.remove('active'));
+        clickedBtn.classList.add('active');
+
+        // Store unit on row element
+        row.dataset.unit = unit;
+
+        // Update placeholder of weight input based on unit
+        const weightInput = row.querySelector('.inp-weight');
+        weightInput.placeholder = unit === 'ml' ? '0 ml' : '0 g';
+
+        // Recalculate with new unit labels
+        liveCalc(rowId);
+    }
+
+    function deleteRow(id) {
+        const row = document.getElementById(id);
+        if (row) {
+            row.style.animation = 'fadeOut 0.3s ease-out forwards';
+            setTimeout(() => row.remove(), 300);
+        }
+    }
+
+    // UPDATED: Live calculation with unit awareness
+    function liveCalc(rowId) {
+        const row = document.getElementById(rowId);
+        if (!row) return;
+
+        const weight = parseFloat(row.querySelector('.inp-weight').value);
+        const price = parseFloat(row.querySelector('.inp-price').value);
+        const resultField100 = row.querySelector('.inp-result-100');
+        const resultField1 = row.querySelector('.inp-result-1');
+        const unit = row.dataset.unit || 'g';
+
+        if (weight > 0 && price >= 0) {
+            const per100 = (price / weight) * 100;
+            const per1 = price / weight;
+            resultField100.value = '₹' + per100.toFixed(2) + '/100' + unit;
+            resultField1.value = '₹' + per1.toFixed(4) + '/' + unit;
+        } else {
+            resultField100.value = '';
+            resultField1.value = '';
+        }
+    }
+
+    function calculateAndRank() {
+        const rows = document.querySelectorAll('.item-row');
+        let items = [];
+
+        rows.forEach(row => {
+            const name = row.querySelector('.inp-name').value.trim();
+            const weight = parseFloat(row.querySelector('.inp-weight').value);
+            const price = parseFloat(row.querySelector('.inp-price').value);
+            const unit = row.dataset.unit || 'g';
+
+            if (!name || isNaN(weight) || isNaN(price) || weight <= 0) return;
+
+            items.push({
+                name: name,
+                weight: weight,
+                price: price,
+                unit: unit,
+                per100: (price / weight) * 100,
+                per1: price / weight
+            });
+        });
+
+        if (items.length === 0) {
+            alert("Please add at least one valid item with Name, Amount (>0), and Price.");
+            return;
+        }
+
+        items.sort((a, b) => a.per100 - b.per100);
+        displayResults(items);
+    }
+
+    // UPDATED: Display results with unit labels
+    function displayResults(sortedItems) {
+        const resultsArea = document.getElementById('results-area');
+        const resultsList = document.getElementById('results-list');
+        
+        resultsList.innerHTML = '';
+        resultsArea.style.display = 'block';
+
+        sortedItems.forEach((item, index) => {
+            const rank = index + 1;
+            let badgeClass = '';
+            let specialTag = '';
+
+            if (rank === 1) { badgeClass = 'rank-1'; specialTag = '<div class="best-value-tag">🏆 Best Value</div>'; }
+            else if (rank === 2) { badgeClass = 'rank-2'; }
+            else if (rank === 3) { badgeClass = 'rank-3'; }
+
+            let suffix = 'th';
+            if (rank === 1) suffix = 'st';
+            if (rank === 2) suffix = 'nd';
+            if (rank === 3) suffix = 'rd';
+
+            const unitIcon = item.unit === 'ml' ? '💧' : '⚖️';
+
+            const card = document.createElement('div');
+            card.className = `result-card ${badgeClass}`;
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            card.innerHTML = `
+                ${specialTag}
+                <div class="rank-badge">${rank}<span style="font-size:0.6em; margin-left:2px">${suffix}</span></div>
+                <div class="result-info">
+                    <div class="result-name">
+                        ${item.name}
+                        <span class="unit-chip ${item.unit}">${unitIcon} ${item.unit}</span>
+                    </div>
+                    <div class="result-price-detail">${item.weight}${item.unit} pack @ ₹${item.price}</div>
+                </div>
+                <div class="result-unit-prices">
+                    <div class="result-unit-price">₹${item.per100.toFixed(2)}<span style="font-size:0.7em; opacity:0.7; margin-left:4px">/100${item.unit}</span></div>
+                    <div class="result-per-gram">₹${item.per1.toFixed(4)} / ${item.unit}</div>
+                </div>
+            `;
+            resultsList.appendChild(card);
+        });
+
+        resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
